@@ -37,12 +37,12 @@
 
         <p>
           <strong>Latitude:</strong>
-          <%= location.geometry.lat.toFixed(4) %>
+          <%= Number.isFinite(location.geometry.lat) ? location.geometry.lat.toFixed(4) : "" %>
         </p>
 
         <p>
           <strong>Longitude:</strong>
-          <%= location.geometry.lng.toFixed(4) %>
+          <%= Number.isFinite(location.geometry.lng) ? location.geometry.lng.toFixed(4) : "" %>
         </p>
 
       </section>
@@ -77,7 +77,7 @@
 
             <p>
               <strong>Time:</strong>
-              <%= current.time.replace("T", " ") %>
+              <%= current.time ? String(current.time).replace("T", " ") : "" %>
             </p>
 
             <p>
@@ -111,7 +111,7 @@
             <div class="hour-card">
 
               <h3>
-                <%= hour.time.split("T")[1] %>
+                <%= hour.time && hour.time.includes("T") ? hour.time.split("T")[1] : hour.time %>
               </h3>
 
               <p>

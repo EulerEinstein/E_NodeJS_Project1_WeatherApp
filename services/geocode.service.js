@@ -19,23 +19,28 @@ const getLatLng = async (query) => {
 
   const response = await fetch(requestUrl);
 
-  if (response.ok) {
-    const data = await response.json();
+  const data = await response.json().catch(() => ({}));
 
-    if (data.results && data.results.length > 0) {
-      return data.results[0];
+  if (response.ok) {
+    const match = data.results?.[0];
+    const latitude = match?.geometry?.lat;
+    const longitude = match?.geometry?.lng;
+
+    if (typeof latitude !== "number" || typeof longitude !== "number") {
+      return null;
     }
 
+    return match;
+  }
+
+  // OpenCage returns 400 for a query it cannot geocode, including a
+  // name that is not a place. That is a user miss, not a server failure.
+  if (response.status === 400 || response.status === 404) {
     return null;
   }
 
-  if (response.status <= 500) {
-    const data = await response.json().catch(() => ({}));
-    const message = data.status?.message || "Unable to geocode that location";
-    throw new Error(message);
-  }
-
-  throw new Error(`Geocoding server error: ${response.status}`);
+  const message = data.status?.message || `Geocoding failed (${response.status})`;
+  throw new Error(message);
 };
 
 module.exports = { getLatLng };
